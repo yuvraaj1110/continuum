@@ -40,6 +40,18 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ---
 
-## Phase 2 — (queued, I'll fill prompts after Phase 1 verifies)
-- Granite prose adapter
-- Timeline rule
+## Phase 2 — Prose + timeline (single batched paste)
+
+### ⬜ 4. Implement prose adapter + timeline rule (batched)
+**Files:** `src/rules/timeline.js`, `src/prose-adapter.js`, `src/granite.js` · pass `tests/timeline.test.js`, `tests/prose-adapter.test.js`
+
+> **PROMPT (paste into Bob):**
+> Implement the following three files so the whole test suite passes. Run `npm test` yourself and iterate until ALL tests are green (should be 30 passing, 0 failing). Do not modify any test files. Each source file has a detailed comment block describing exactly what to do — follow it.
+>
+> 1. `src/rules/timeline.js` → `checkTimeline(timeline)`: read `timeline.beats`; sort by `order_index`; walk beats that have a numeric `chron` and are not `flashback`, tracking the max chron seen; if a beat's chron is less than that max, push `{ rule:'timeline', beat_id, message }` with a clear human-readable message. Null-chron beats are ignored but must not reset the running max. Equal chron is not a regression.
+>
+> 2. `src/prose-adapter.js` → `async parseProse(text, { extract } = {})`: call `extract(text)` (default it to `graniteExtract` imported from `./granite.js`) to get `{ units }`. Map each unit → one beat `{ id, unit:'chapter', order_index, summary, text_span:null, chron: unit.chron ?? null, flashback: !!unit.flashback }`. Dedupe entities case-insensitively by uppercased name (keep `aliases`). Map each unit fact → `{ entity_id, type, value?, offstage?, beat_id, order_index }` (order_index sequential within the unit). Return `{ entities, beats, facts }`.
+>
+> 3. `src/granite.js` → `async graniteExtract(text)`: call IBM Granite. Read API key/endpoint from environment variables (never hardcode secrets). Send `text` with a prompt that constrains Granite to return ONLY JSON matching the GraniteExtraction shape documented in `prose-adapter.js` (`{ units: [...] }`). Parse and return that JSON; throw on malformed output. This file is not covered by unit tests — just make it correct; I'll smoke-test it with a real chapter.
+>
+> When `npm test` shows 30 passing, stop.
