@@ -1,0 +1,9 @@
+{
+  "name": "continuum",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Continuity checker for writers — IBM SkillsBuild AI Builders Challenge",
+  "scripts": {
+    "test": "node --test"
+  }
+}
