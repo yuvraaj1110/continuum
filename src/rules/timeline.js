@@ -18,5 +18,39 @@
 //
 // IMPLEMENT IN IBM BOB to make tests/timeline.test.js pass.
 export function checkTimeline(timeline) {
-  throw new Error('not implemented');
+  const contradictions = [];
+  
+  // Sort beats by order_index to process in narrative order
+  const sortedBeats = [...timeline.beats].sort((a, b) => a.order_index - b.order_index);
+  
+  // Track the maximum chronological position seen so far
+  let maxChron = -Infinity;
+  
+  for (const beat of sortedBeats) {
+    // Skip beats that are flashbacks (intentional out-of-order)
+    if (beat.flashback) {
+      continue;
+    }
+    
+    // Skip beats with null/undefined chron (unknown chronology)
+    if (beat.chron === null || beat.chron === undefined) {
+      continue;
+    }
+    
+    // Check if this beat goes backwards in time (regression)
+    if (beat.chron < maxChron) {
+      contradictions.push({
+        rule: 'timeline',
+        beat_id: beat.id,
+        message: `Beat ${beat.id} is set at chronological position ${beat.chron}, which is earlier than a previous beat at ${maxChron}`,
+      });
+    }
+    
+    // Update max chronology seen (even if equal, we update to track it)
+    if (beat.chron > maxChron) {
+      maxChron = beat.chron;
+    }
+  }
+  
+  return contradictions;
 }

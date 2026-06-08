@@ -42,7 +42,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ## Phase 2 — Prose + timeline (single batched paste)
 
-### ⬜ 4. Implement prose adapter + timeline rule (batched)
+### ✅ 4. Implement prose adapter + timeline rule — verified, 30/30 green
 **Files:** `src/rules/timeline.js`, `src/prose-adapter.js`, `src/granite.js` · pass `tests/timeline.test.js`, `tests/prose-adapter.test.js`
 
 > **PROMPT (paste into Bob):**
