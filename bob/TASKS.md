@@ -55,3 +55,26 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 > 3. `src/granite.js` → `async graniteExtract(text)`: call IBM Granite. Read API key/endpoint from environment variables (never hardcode secrets). Send `text` with a prompt that constrains Granite to return ONLY JSON matching the GraniteExtraction shape documented in `prose-adapter.js` (`{ units: [...] }`). Parse and return that JSON; throw on malformed output. This file is not covered by unit tests — just make it correct; I'll smoke-test it with a real chapter.
 >
 > When `npm test` shows 30 passing, stop.
+
+---
+
+### ⬜ 5. Wire `graniteExtract()` to watsonx.ai (live, not unit-tested)
+**File:** `src/granite.js` · uses env from `.env`
+
+> **PROMPT (paste into Bob):**
+> Implement `graniteExtract(text)` in `src/granite.js` to call IBM watsonx.ai. Read all config from `process.env` (never hardcode): `WATSONX_API_KEY`, `WATSONX_PROJECT_ID`, `WATSONX_URL`, `GRANITE_MODEL_ID`. Steps:
+> 1. **Get an IAM token:** POST to `https://iam.cloud.ibm.com/identity/token` with `Content-Type: application/x-www-form-urlencoded` and body `grant_type=urn:ibm:params:oauth:grant-type:apikey&apikey=<WATSONX_API_KEY>`. Read `access_token` from the JSON response. Cache it in-memory until ~5 min before its `expires_in`.
+> 2. **Call Granite:** POST to `${WATSONX_URL}/ml/v1/text/generation?version=2023-05-29` with header `Authorization: Bearer <access_token>` and JSON body:
+>    ```json
+>    { "model_id": "<GRANITE_MODEL_ID>", "project_id": "<WATSONX_PROJECT_ID>",
+>      "input": "<PROMPT>", "parameters": { "decoding_method": "greedy", "max_new_tokens": 2000 } }
+>    ```
+> 3. **Prompt design:** instruct Granite to read the manuscript and return ONLY JSON matching this exact shape (no prose, no markdown fences):
+>    ```
+>    { "units": [ { "label": "...", "summary": "...", "chron": <number|null>, "flashback": <bool>,
+>      "facts": [ { "entity": "NAME", "type": "presence|knowledge|state|enter|exit|speak", "value": "...", "offstage": false } ] } ] }
+>    ```
+>    `chron` = chronological year/day if stated, else null. Include a one-shot example in the prompt to anchor the format.
+> 4. Parse `result.results[0].generated_text`, strip any stray ```` ```json ```` fences, `JSON.parse`, and return the object. Throw a clear error if parsing fails (include the raw text).
+> 5. Add an npm script `"extract:demo": "node --env-file=.env scripts/extract-demo.js"` and a tiny `scripts/extract-demo.js` that imports `parseProse` + `graniteExtract`, runs them on a 2-paragraph sample with a deliberate timeline error, and prints the contradictions from `checkTimeline`. This is the live smoke test.
+> Run `node --env-file=.env scripts/extract-demo.js` and confirm it prints a timeline contradiction. Unit tests must still pass (`npm test` = 30 green).
