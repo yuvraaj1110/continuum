@@ -22,7 +22,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ---
 
-### ⬜ 2. Implement `checkPresence()`
+### ✅ 2. Implement `checkPresence()` — verified, 15/15 green
 **Files:** `src/rules/presence.js` · pass `tests/presence.test.js`
 
 > **PROMPT (paste into Bob):**
@@ -34,7 +34,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ---
 
-### ⬜ 3. Verify full suite green
+### ✅ 3. Verify full suite green — 15/15
 > **PROMPT (paste into Bob):**
 > Run `npm test`. Confirm all 15 tests pass (0 fail). If any fail, fix the implementation files (`src/script-adapter.js`, `src/rules/presence.js`) — not the tests — until green.
 
