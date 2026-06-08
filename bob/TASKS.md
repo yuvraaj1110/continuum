@@ -8,7 +8,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ## Phase 1 — Spine (script adapter + presence rule)
 
-### ⬜ 1. Implement `parseScript()`
+### ✅ 1. Implement `parseScript()`  — verified, 7/7 green
 **Files:** `src/script-adapter.js` · pass `tests/script-adapter.test.js`
 
 > **PROMPT (paste into Bob):**
