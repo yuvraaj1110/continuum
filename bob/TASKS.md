@@ -58,7 +58,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ---
 
-### ⬜ 5. Wire `graniteExtract()` to watsonx.ai (live, not unit-tested)
+### ✅ 5. Wire graniteExtract() to watsonx — code verified (live call blocked on watsonx account setup)
 **File:** `src/granite.js` · uses env from `.env`
 
 > **PROMPT (paste into Bob):**
