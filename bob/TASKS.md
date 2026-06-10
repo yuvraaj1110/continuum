@@ -78,3 +78,19 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 > 4. Parse `result.results[0].generated_text`, strip any stray ```` ```json ```` fences, `JSON.parse`, and return the object. Throw a clear error if parsing fails (include the raw text).
 > 5. Add an npm script `"extract:demo": "node --env-file=.env scripts/extract-demo.js"` and a tiny `scripts/extract-demo.js` that imports `parseProse` + `graniteExtract`, runs them on a 2-paragraph sample with a deliberate timeline error, and prints the contradictions from `checkTimeline`. This is the live smoke test.
 > Run `node --env-file=.env scripts/extract-demo.js` and confirm it prints a timeline contradiction. Unit tests must still pass (`npm test` = 30 green).
+
+---
+
+### ⬜ 6. Add Ollama provider (local Granite) + provider switch
+**File:** `src/granite.js` · env from `.env`
+
+> **PROMPT (paste into Bob):**
+> Refactor `src/granite.js` so `graniteExtract(text)` supports two providers, chosen by `process.env.GRANITE_PROVIDER` ('ollama' default, or 'watsonx'). Keep the existing watsonx code path; add an Ollama path. Do not change the function signature or the returned shape (`{ units: [...] }`), and do not change the prompt/JSON-schema logic — share one prompt-builder + one JSON-parse/clean helper between both providers.
+>
+> Ollama path:
+> - Read `OLLAMA_URL` (default `http://localhost:11434`) and `OLLAMA_MODEL` (default `granite3.3`).
+> - POST to `${OLLAMA_URL}/api/generate` with JSON body `{ "model": OLLAMA_MODEL, "prompt": <PROMPT>, "stream": false, "format": "json", "options": { "temperature": 0 } }`.
+> - The response JSON has the model output in the `response` field. Strip any ```` ```json ```` fences, `JSON.parse`, return the `{ units }` object. Throw a clear error (including raw text) if parsing fails.
+>
+> Refactor so `graniteExtract` dispatches: if provider is 'ollama' call the Ollama path, else the watsonx path. Both must return the identical shape so `parseProse` is unaffected.
+> Then run `node --env-file=.env scripts/extract-demo.js`. With Ollama running and the granite model pulled, it should print the extracted timeline and run the timeline check without errors. Unit tests must still pass (`npm test` = 30 green).
