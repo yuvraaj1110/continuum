@@ -94,3 +94,18 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 >
 > Refactor so `graniteExtract` dispatches: if provider is 'ollama' call the Ollama path, else the watsonx path. Both must return the identical shape so `parseProse` is unaffected.
 > Then run `node --env-file=.env scripts/extract-demo.js`. With Ollama running and the granite model pulled, it should print the extracted timeline and run the timeline check without errors. Unit tests must still pass (`npm test` = 30 green).
+
+---
+
+## Phase 3 — Knowledge-state, API, UI
+
+### ⬜ 7. Implement `checkKnowledge()`
+**File:** `src/rules/knowledge.js` · pass `tests/knowledge.test.js`
+
+> **PROMPT (paste into Bob):**
+> In `src/rules/knowledge.js`, implement `checkKnowledge(timeline)` so all tests in `tests/knowledge.test.js` pass. Run `npm test` and iterate until green. Logic (also in the stub comment):
+> - Consider only facts with `type === 'knowledge'`; they have `mode` ('learn' or 'use') and a `value` (info key).
+> - Process them in GLOBAL order: sort by the fact's beat's `order_index` (look up the beat in `timeline.beats`), then by the fact's own `order_index`.
+> - Maintain a per-entity Set of known values. On `mode:'learn'`, add the value to that entity's set. On `mode:'use'`, if that entity's set does NOT contain the value, push `{ rule:'knowledge', entity_id, beat_id, value, message }` with a clear human-readable message.
+> - Knowledge is per-entity (one entity learning does not grant it to another). Each premature use is its own contradiction.
+> Do not change the test file. Target: 38 tests passing total.
