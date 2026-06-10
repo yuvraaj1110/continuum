@@ -81,7 +81,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ---
 
-### ⬜ 6. Add Ollama provider (local Granite) + provider switch
+### ✅ 6. Add Ollama provider + switch — verified (pipeline ran via Ollama; granite3.3 downloading)
 **File:** `src/granite.js` · env from `.env`
 
 > **PROMPT (paste into Bob):**
