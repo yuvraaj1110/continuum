@@ -99,7 +99,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ## Phase 3 — Knowledge-state, API, UI
 
-### ⬜ 7. Implement `checkKnowledge()`
+### ✅ 7. Implement `checkKnowledge()` — verified, 38/38 green
 **File:** `src/rules/knowledge.js` · pass `tests/knowledge.test.js`
 
 > **PROMPT (paste into Bob):**
