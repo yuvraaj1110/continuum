@@ -111,7 +111,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 > Do not change the test file. Target: 38 tests passing total.
 ---
 
-### ⬜ 8. Orchestrator `analyze()` + Express API
+### ✅ 8. Orchestrator analyze() + Express API — verified, 44/44 + live API
 **Files:** `src/analyze.js`, `src/server.js` · pass `tests/analyze.test.js`
 
 > **PROMPT (paste into Bob):**

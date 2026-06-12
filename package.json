@@ -5,6 +5,11 @@
   "description": "Continuity checker for writers — IBM SkillsBuild AI Builders Challenge",
   "scripts": {
     "test": "node --test",
-    "extract:demo": "node --env-file=.env scripts/extract-demo.js"
+    "extract:demo": "node --env-file=.env scripts/extract-demo.js",
+    "serve": "node --env-file=.env src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
   }
 }
