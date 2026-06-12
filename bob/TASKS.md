@@ -109,3 +109,24 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 > - Maintain a per-entity Set of known values. On `mode:'learn'`, add the value to that entity's set. On `mode:'use'`, if that entity's set does NOT contain the value, push `{ rule:'knowledge', entity_id, beat_id, value, message }` with a clear human-readable message.
 > - Knowledge is per-entity (one entity learning does not grant it to another). Each premature use is its own contradiction.
 > Do not change the test file. Target: 38 tests passing total.
+---
+
+### ⬜ 8. Orchestrator `analyze()` + Express API
+**Files:** `src/analyze.js`, `src/server.js` · pass `tests/analyze.test.js`
+
+> **PROMPT (paste into Bob):**
+> Implement two files. Run `npm test` until all tests pass (44 total).
+> 1. `src/analyze.js` → `async analyze(text, { mode = 'script', extract } = {})`: if mode is 'script' build the timeline with `parseScript(text)` (from `./script-adapter.js`); if 'prose' use `await parseProse(text, { extract })` (from `./prose-adapter.js`). Run `checkPresence`, `checkTimeline`, `checkKnowledge` (from `./rules/*.js`) over the timeline and concatenate their arrays into one `contradictions` list. Return `{ timeline, contradictions }`.
+> 2. `src/server.js` → Express app: `POST /api/analyze` (body `{ text, mode }`) returns `{ timeline, contradictions }` via `analyze`; 400 if `text` missing; 500 `{ error }` on failure. `GET /api/health` → `{ ok: true }`. Enable JSON parsing + permissive CORS for local dev. Export the app and only `app.listen(process.env.PORT || 3001)` when run directly. Add `express` and `cors` to package.json deps and an npm script `"serve": "node --env-file=.env src/server.js"`.
+> Do not change test files.
+
+---
+
+### ⬜ 8b. Thread knowledge `mode` so knowledge-state fires from extraction
+**Files:** `src/prose-adapter.js`, `src/granite.js` (prompt) · must keep all tests green
+
+> **PROMPT (paste into Bob):**
+> Make the knowledge-state rule actually trigger from Granite extraction.
+> 1. In `src/prose-adapter.js`, when mapping a unit fact to an output fact, also copy a `mode` field if present (`{ entity_id, type, value?, offstage?, mode?, beat_id, order_index }`).
+> 2. In `src/granite.js` `buildPrompt`, extend the JSON schema + one-shot example so a `knowledge` fact may include `"mode": "learn" | "use"` (learn = the character acquires the info; use = the character acts on/references it). Instruct Granite to set mode on knowledge facts.
+> Run `npm test` — all existing tests must still pass (no test changes). This is a prompt/mapping change only.
