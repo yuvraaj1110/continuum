@@ -130,3 +130,38 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 > 1. In `src/prose-adapter.js`, when mapping a unit fact to an output fact, also copy a `mode` field if present (`{ entity_id, type, value?, offstage?, mode?, beat_id, order_index }`).
 > 2. In `src/granite.js` `buildPrompt`, extend the JSON schema + one-shot example so a `knowledge` fact may include `"mode": "learn" | "use"` (learn = the character acquires the info; use = the character acts on/references it). Instruct Granite to set mode on knowledge facts.
 > Run `npm test` — all existing tests must still pass (no test changes). This is a prompt/mapping change only.
+
+---
+
+## Phase 3 (cont.) — The UI
+
+### ⬜ 9a. View-model + React scaffold + static three-card UI (restrained Grimoire theme)
+**Files:** `src/view-model.js`, new `web/` Vite React app · pass `tests/view-model.test.js`
+
+> **PROMPT (paste into Bob):**
+> Two parts.
+>
+> PART 1 — implement `src/view-model.js` `buildBoard(timeline, contradictions = [])` so `tests/view-model.test.js` passes (run `npm test`, target 54 green). Follow the stub comment exactly: build `beats` (in order_index order, label = summary||unit||id, hasProblem if any contradiction has that beat_id); `characters` (one per entity; per-beat cell state = 'conflict' if a contradiction matches entity_id+beat_id, else 'present' if the entity has an 'enter'/'speak'/'presence' fact in that beat, else 'absent'; status='conflict' if any contradiction references the entity; contradictions = those referencing it); `problems` = the contradictions array. Pure function. Do not change the test file.
+>
+> PART 2 — scaffold a Vite + React app in `web/` (`npm create vite@latest web -- --template react`, then `npm install` inside web). Build the STATIC three-card layout using `buildBoard` on a hard-coded sample timeline (use the Clara script example). No backend yet. Theme = "restrained Grimoire", exact tokens:
+> - Background: `radial-gradient(120% 90% at 50% 0%, #0b2222 0%, #050a0c 55%, #000 100%)`, full-viewport, no scroll on the shell.
+> - Cards: `background:rgba(6,16,18,.7)`, `border:1px solid #38e0e0`, `border-radius:14px`, `box-shadow:0 0 14px rgba(56,224,224,.35), inset 0 0 22px rgba(56,224,224,.05)`, gaps of 14px between cards so the dark background shows through.
+> - Fonts (add to web/index.html): Cinzel (headings/section labels), EB Garamond (italic flavor text), system ui-monospace for the character terminal-chips.
+> - Colors: cyan `#38e0e0` = frames/structure & primary actions; mint `#2dd4a7` = consistent; gold `#e0b43c` = playhead; red `#ff2d4a` = contradiction ONLY. Muted text `#7fb8b3`, body text `#cde8e5`.
+> - Layout: top row = LEFT editor card (flex 0 0 40%, tabs: Manuscript · Bible · Knowledge) + RIGHT characters card (scrollable list). Bottom = timeline ribbon card (tabs: Timeline · Problems with a red count badge). Masthead above: "Continuum" in Cinzel with cyan text-glow + italic tagline.
+> - CharacterWidget: a mono "terminal chip" (fixed ~96px: status header bar [red '⚠ CONFLICT' or mint '✓ CONSISTENT'] + the character name/emoji) — gap — the presence strip (one cell per beat: mint border+tint if present, faint if absent, red glow if conflict) + on conflict show the message (EB Garamond italic) and three buttons (Jump / Add re-entry / Dismiss) styled as cyan/again-muted outlines.
+> - Timeline ribbon: one segment per beat; the current beat (playhead) gets gold border+glow.
+> Add npm scripts to the ROOT package.json: `"web": "npm --prefix web run dev"`, `"web:build": "npm --prefix web run build"`. Make `web/src/lib/buildBoard` re-use logic by importing from the root `src/view-model.js` (copy or symlink the function into web/src if cross-package import is painful — keep ONE source of truth, note which). Run `npm test` (54 green) and `npm run web` and confirm it renders without console errors.
+
+---
+
+### ⬜ 9b. Wire UI to the live API + interactions
+**Files:** `web/` · depends on 9a + the Express API (task 8)
+
+> **PROMPT (paste into Bob):**
+> Make the UI live. In `web/`:
+> - Add a manuscript `<textarea>` in the editor card and a Script/Prose mode toggle. On "Analyze" (and debounced on edit), POST to `http://localhost:3001/api/analyze` with `{ text, mode }`, then run `buildBoard(timeline, contradictions)` and render the real board.
+> - Playhead: clicking a timeline segment, OR a character's cell, sets the current beat; highlight that beat across the ribbon and the character strips (gold). Clicking a conflict cell or its "Jump" button selects that beat and scrolls the editor to the cell's `text_span` if present.
+> - Problems tab: list every contradiction (rule icon + message); clicking one selects its beat and the offending character.
+> - Loading + error states (the Granite/prose path can take a few seconds). Keep all theme tokens from 9a.
+> - Add a Vite dev proxy or use the full URL; ensure CORS works against the task-8 server. Confirm end-to-end: paste the Clara script in Script mode → the right card shows Clara as CONFLICT with the red S3 cell, Problems shows 1. Run `npm run serve` (API) and `npm run web` together to verify.
