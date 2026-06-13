@@ -6,7 +6,9 @@
   "scripts": {
     "test": "node --test",
     "extract:demo": "node --env-file=.env scripts/extract-demo.js",
-    "serve": "node --env-file=.env src/server.js"
+    "serve": "node --env-file=.env src/server.js",
+    "web": "npm --prefix web run dev",
+    "web:build": "npm --prefix web run build"
   },
   "dependencies": {
     "express": "^4.18.2",

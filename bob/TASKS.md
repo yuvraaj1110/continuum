@@ -135,7 +135,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ## Phase 3 (cont.) — The UI
 
-### ⬜ 9a. View-model + React scaffold + static three-card UI (restrained Grimoire theme)
+### ✅ 9a. View-model + scaffold + static UI — verified, 54/54 + screenshot
 **Files:** `src/view-model.js`, new `web/` Vite React app · pass `tests/view-model.test.js`
 
 > **PROMPT (paste into Bob):**
