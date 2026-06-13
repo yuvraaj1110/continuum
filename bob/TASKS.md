@@ -155,7 +155,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ---
 
-### ⬜ 9b. Wire UI to the live API + interactions
+### ✅ 9b. Wire UI to live API + interactions — verified end-to-end + screenshot
 **Files:** `web/` · depends on 9a + the Express API (task 8)
 
 > **PROMPT (paste into Bob):**
