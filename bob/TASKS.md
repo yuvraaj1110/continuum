@@ -122,7 +122,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 
 ---
 
-### ⬜ 8b. Thread knowledge `mode` so knowledge-state fires from extraction
+### ✅ 8b. Thread knowledge mode — verified, 54/54 (extraction quality needs tuning, see 8c)
 **Files:** `src/prose-adapter.js`, `src/granite.js` (prompt) · must keep all tests green
 
 > **PROMPT (paste into Bob):**

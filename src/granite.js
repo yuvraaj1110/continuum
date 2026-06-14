@@ -27,7 +27,7 @@ Return ONLY valid JSON matching this exact schema (no markdown, no explanation):
       "flashback": false,
       "facts": [
         { "entity": "Alice", "type": "presence" },
-        { "entity": "Alice", "type": "knowledge", "value": "the secret code" }
+        { "entity": "Alice", "type": "knowledge", "value": "the secret code", "mode": "learn" }
       ]
     }
   ]
@@ -43,6 +43,9 @@ Schema rules:
   - type: one of "presence", "knowledge", "state", "enter", "exit", "speak"
   - value: (optional) for knowledge/state facts (string)
   - offstage: (optional) for speak facts, true if O.S./V.O. (boolean)
+  - mode: (required for knowledge facts) "learn" or "use" (string)
+    - "learn": character acquires/is told the information at this point
+    - "use": character acts on or references the information at this point
 
 Example input:
 "Chapter 1: The Discovery (1995)
@@ -61,7 +64,7 @@ Example output:
       "flashback": false,
       "facts": [
         { "entity": "Sarah", "type": "presence" },
-        { "entity": "Sarah", "type": "knowledge", "value": "ancient map location" }
+        { "entity": "Sarah", "type": "knowledge", "value": "ancient map location", "mode": "learn" }
       ]
     },
     {
@@ -70,11 +73,14 @@ Example output:
       "chron": 1996,
       "flashback": false,
       "facts": [
-        { "entity": "Sarah", "type": "presence" }
+        { "entity": "Sarah", "type": "presence" },
+        { "entity": "Sarah", "type": "knowledge", "value": "ancient map location", "mode": "use" }
       ]
     }
   ]
 }
+
+IMPORTANT: For every knowledge fact, you MUST include a "mode" field set to either "learn" or "use".
 
 Now analyze this text and return ONLY the JSON:
 

@@ -106,6 +106,9 @@ export async function parseProse(text, { extract } = {}) {
       if (unitFact.offstage !== undefined) {
         fact.offstage = unitFact.offstage;
       }
+      if (unitFact.mode !== undefined) {
+        fact.mode = unitFact.mode;
+      }
       
       facts.push(fact);
     }
