@@ -44,17 +44,19 @@ Schema rules:
   - value: (optional) for knowledge/state facts (string)
   - offstage: (optional) for speak facts, true if O.S./V.O. (boolean)
   - mode: (required for knowledge facts) "learn" or "use" (string)
-    - "learn": character acquires/is told the information at this point
-    - "use": character acts on or references the information at this point
+    - "learn": the scene where the character is FIRST TOLD / DISCOVERS the information from an external source (a letter, another character, an event). This is the ORIGIN of their knowing.
+    - "use": any moment the character references, reacts to, or acts on that information — including emotional reactions like confronting or grieving.
 
-Example input:
+CRITICAL: If a character reacts to information in an earlier scene than the scene where they are first told it, tag the reaction as "use" and the telling as "learn" — do NOT assume the first mention is learn. Anchor "learn" to the explicit moment of being informed.
+
+Example 1 - Normal sequence (learn then use):
 "Chapter 1: The Discovery (1995)
 Sarah found the ancient map in her grandmother's attic. It showed a location she'd never heard of.
 
 Chapter 2: The Journey (1996)
 Sarah traveled to the remote island marked on the map."
 
-Example output:
+Example 1 output:
 {
   "units": [
     {
@@ -75,6 +77,39 @@ Example output:
       "facts": [
         { "entity": "Sarah", "type": "presence" },
         { "entity": "Sarah", "type": "knowledge", "value": "ancient map location", "mode": "use" }
+      ]
+    }
+  ]
+}
+
+Example 2 - Reaction before revelation (use then learn):
+"Chapter 1: The Confrontation (2010)
+Marcus stormed into the office, furious about the betrayal. He couldn't believe what had been done.
+
+Chapter 2: The Letter (2009, flashback)
+Marcus opened the letter from his partner. It revealed the entire scheme to embezzle funds."
+
+Example 2 output:
+{
+  "units": [
+    {
+      "label": "Chapter 1",
+      "summary": "Marcus confronts about betrayal",
+      "chron": 2010,
+      "flashback": false,
+      "facts": [
+        { "entity": "Marcus", "type": "presence" },
+        { "entity": "Marcus", "type": "knowledge", "value": "partner's embezzlement scheme", "mode": "use" }
+      ]
+    },
+    {
+      "label": "Chapter 2",
+      "summary": "Marcus reads revealing letter",
+      "chron": 2009,
+      "flashback": true,
+      "facts": [
+        { "entity": "Marcus", "type": "presence" },
+        { "entity": "Marcus", "type": "knowledge", "value": "partner's embezzlement scheme", "mode": "learn" }
       ]
     }
   ]

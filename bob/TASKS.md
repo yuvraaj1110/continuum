@@ -165,3 +165,7 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 > - Problems tab: list every contradiction (rule icon + message); clicking one selects its beat and the offending character.
 > - Loading + error states (the Granite/prose path can take a few seconds). Keep all theme tokens from 9a.
 > - Add a Vite dev proxy or use the full URL; ensure CORS works against the task-8 server. Confirm end-to-end: paste the Clara script in Script mode → the right card shows Clara as CONFLICT with the red S3 cell, Problems shows 1. Run `npm run serve` (API) and `npm run web` together to verify.
+
+---
+
+### ✅ 8c. Sharpen learn/use prompt — verified, 54/54 + live Granite now labels correctly
