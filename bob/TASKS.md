@@ -169,3 +169,15 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 ---
 
 ### ✅ 8c. Sharpen learn/use prompt — verified, 54/54 + live Granite now labels correctly
+
+---
+
+## Phase 4 — Submission
+
+### ⬜ 10. Story-bible export (buildBible + UI download)
+**Files:** `src/bible.js`, `web/` · pass `tests/bible.test.js`
+
+> **PROMPT (paste into Bob):**
+> Two parts.
+> PART 1 — implement `src/bible.js` `buildBible(timeline, contradictions = [], opts = {})` returning a Markdown string, so `tests/bible.test.js` passes (run `npm test`, target 63 green). Follow the stub comment exactly: a `# <title>` heading (opts.title || 'Story Bible'); a `## Characters` section (per entity: name, the beat labels where it has an 'enter'/'speak'/'presence' fact, and its known info from deduped 'knowledge' fact values); a `## Timeline` section (beats in order_index order as a numbered list "N. <label> — <chron or 'time n/a'>" with "(flashback)" where flashback is true); a `## Continuity Issues` section (one bullet per contradiction message, or "No continuity issues detected." when empty). Pure + deterministic. Do not change the test file.
+> PART 2 — in `web/`, add an "Export Bible" button (cyan outline, in the editor card header or near Analyze). On click, call `buildBible(timeline, contradictions, { title })` with the current analysis result and trigger a browser download of a `.md` file (e.g. `story-bible.md`) via a Blob. Reuse the single source of truth in `src/bible.js` (import it like the app imports buildBoard). Keep the Grimoire theme tokens. Verify: run `npm run serve` + `npm run web`, analyze the sample, click Export Bible, confirm a readable Markdown file downloads.
