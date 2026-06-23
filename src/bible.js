@@ -17,5 +17,78 @@
 //
 // IMPLEMENT IN IBM BOB to make tests/bible.test.js pass.
 export function buildBible(timeline, contradictions = [], opts = {}) {
-  throw new Error('not implemented');
+  const title = opts.title || 'Story Bible';
+  let md = `# ${title}\n\n`;
+  
+  // ## Characters section
+  md += '## Characters\n\n';
+  
+  for (const entity of timeline.entities) {
+    md += `**${entity.name}**\n\n`;
+    
+    // Find beats where this entity appears (has enter/speak/presence fact)
+    const appearanceBeats = new Set();
+    const knowledgeValues = new Set();
+    
+    for (const fact of timeline.facts) {
+      if (fact.entity_id === entity.id) {
+        if (['enter', 'speak', 'presence'].includes(fact.type)) {
+          appearanceBeats.add(fact.beat_id);
+        }
+        if (fact.type === 'knowledge' && fact.value) {
+          knowledgeValues.add(fact.value);
+        }
+      }
+    }
+    
+    // List the beat labels where entity appears
+    if (appearanceBeats.size > 0) {
+      const beatLabels = [];
+      for (const beat of timeline.beats) {
+        if (appearanceBeats.has(beat.id)) {
+          beatLabels.push(beat.summary || beat.unit || beat.id);
+        }
+      }
+      md += `Appears in: ${beatLabels.join(', ')}\n\n`;
+    }
+    
+    // List known information
+    if (knowledgeValues.size > 0) {
+      md += 'Known information:\n';
+      for (const value of knowledgeValues) {
+        md += `- ${value}\n`;
+      }
+      md += '\n';
+    }
+  }
+  
+  // ## Timeline section
+  md += '## Timeline\n\n';
+  
+  // Sort beats by order_index
+  const sortedBeats = [...timeline.beats].sort((a, b) => a.order_index - b.order_index);
+  
+  for (let i = 0; i < sortedBeats.length; i++) {
+    const beat = sortedBeats[i];
+    const label = beat.summary || beat.unit || beat.id;
+    const chron = beat.chron !== null && beat.chron !== undefined ? beat.chron : 'time n/a';
+    const flashbackMarker = beat.flashback ? ' (flashback)' : '';
+    
+    md += `${i + 1}. ${label} — ${chron}${flashbackMarker}\n`;
+  }
+  
+  md += '\n';
+  
+  // ## Continuity Issues section
+  md += '## Continuity Issues\n\n';
+  
+  if (contradictions.length === 0) {
+    md += 'No continuity issues detected.\n';
+  } else {
+    for (const contradiction of contradictions) {
+      md += `- ${contradiction.message}\n`;
+    }
+  }
+  
+  return md;
 }

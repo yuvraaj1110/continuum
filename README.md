@@ -46,7 +46,7 @@ The core idea: the difference between scripts and prose lives **only in the fron
 - **Backend:** Node.js (ESM), Express API (`POST /api/analyze`).
 - **AI:** IBM Granite 3.3 via Ollama (default) or watsonx.ai.
 - **Frontend:** React + Vite — a three-card "Grimoire" UI (manuscript · character continuity board · timeline ribbon).
-- **Tests:** Node's built-in test runner — **54 tests, fully test-driven** (every rule and adapter has a contract written before implementation).
+- **Tests:** Node's built-in test runner — **63 tests, fully test-driven** (every rule and adapter has a contract written before implementation).
 
 ### Selected challenge theme
 **Reimagine Creative Industries with AI** — AI as a creative *partner* that catches what the human misses, with the author at the center of every decision.
@@ -62,7 +62,7 @@ npm --prefix web install
 ollama pull granite3.3        # https://ollama.com
 
 # 3. Tests
-npm test                      # 54 passing
+npm test                      # 63 passing
 
 # 4. Run the app (two terminals)
 npm run serve                 # API on :3001
@@ -99,13 +99,13 @@ src/
   server.js             # Express API
   view-model.js         # shapes results for the UI
 web/                    # React + Vite "Grimoire" UI
-tests/                  # 54 tests (TDD contracts)
+tests/                  # 63 tests (TDD contracts)
 bob/TASKS.md            # the IBM Bob task queue
 ```
 
 ## Roadmap
 - **What-if reordering** — drag a scene earlier and instantly see what continuity breaks (designed, deferred).
-- One-click **story-bible export** (Markdown/PDF).
+- ✅ One-click **story-bible export** (Markdown download).
 - Richer fact types (object/state continuity).
 
 ---
