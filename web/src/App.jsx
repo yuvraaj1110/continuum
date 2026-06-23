@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import './App.css';
 import { buildBoard } from '../../src/view-model.js';
+import { buildBible } from '../../src/bible.js';
+import PixelSprite from './PixelSprite.jsx';
+import { spriteForIndex } from './sprites.js';
 
 // Hard-coded Clara script sample (the classic presence bug)
 const CLARA_SCRIPT = `SCENE 1 — THE DOCK
@@ -28,7 +31,6 @@ SCENE 2 — THE TOWER
 MARTIN: At least we're safe up here.`;
 
 function App() {
-  const [activeEditorTab, setActiveEditorTab] = useState('manuscript');
   const [activeTimelineTab, setActiveTimelineTab] = useState('timeline');
   const [playheadBeatId, setPlayheadBeatId] = useState(null);
   const [selectedCharacterId, setSelectedCharacterId] = useState(null);
@@ -127,6 +129,29 @@ function App() {
     analyze(manuscriptText, newMode);
   };
 
+  // Export Bible handler
+  const handleExportBible = () => {
+    if (!timeline) return;
+    
+    // Get title from manuscript (first line if it looks like a title, or default)
+    const firstLine = manuscriptText.trim().split('\n')[0];
+    const title = firstLine.length < 100 ? firstLine : 'Story Bible';
+    
+    // Build the bible markdown
+    const markdown = buildBible(timeline, contradictions, { title });
+    
+    // Create a Blob and trigger download
+    const blob = new Blob([markdown], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'story-bible.md';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   // Jump to text span in editor
   const jumpToTextSpan = (textSpan) => {
     if (!textSpan || !textareaRef.current) return;
@@ -213,30 +238,17 @@ function App() {
           <div className="card editor-card">
             <div className="card-header">
               <h2 className="card-title">Editor</h2>
-              <div className="tabs">
-                <button
-                  className={`tab ${activeEditorTab === 'manuscript' ? 'active' : ''}`}
-                  onClick={() => setActiveEditorTab('manuscript')}
-                >
-                  Manuscript
-                </button>
-                <button
-                  className={`tab ${activeEditorTab === 'bible' ? 'active' : ''}`}
-                  onClick={() => setActiveEditorTab('bible')}
-                >
-                  Bible
-                </button>
-                <button
-                  className={`tab ${activeEditorTab === 'knowledge' ? 'active' : ''}`}
-                  onClick={() => setActiveEditorTab('knowledge')}
-                >
-                  Knowledge
-                </button>
-              </div>
+              <button
+                className="export-bible-btn"
+                onClick={handleExportBible}
+                disabled={!timeline || isLoading}
+                title="Export Story Bible as Markdown"
+              >
+                Export Bible
+              </button>
             </div>
             <div className="editor-content">
-              {activeEditorTab === 'manuscript' && (
-                <>
+              <>
                   <div className="editor-toolbar">
                     <div className="mode-toggle">
                       <button
@@ -275,18 +287,7 @@ function App() {
                       ⚠ {error}
                     </div>
                   )}
-                </>
-              )}
-              {activeEditorTab === 'bible' && (
-                <div className="empty-state">
-                  Story bible coming soon...
-                </div>
-              )}
-              {activeEditorTab === 'knowledge' && (
-                <div className="empty-state">
-                  Knowledge tracking coming soon...
-                </div>
-              )}
+              </>
             </div>
           </div>
 
@@ -300,18 +301,23 @@ function App() {
                 <div className="loading-state">Analyzing characters...</div>
               ) : (
                 <div className="character-list">
-                  {board.characters.map((character) => {
+                  {board.characters.map((character, charIdx) => {
                     const visibleConflicts = getVisibleConflicts(character.contradictions);
                     const hasVisibleConflict = visibleConflicts.length > 0;
-                    
+
                     return (
                       <div key={character.id} className="character-wrapper">
                         <div
                           className={`character-item ${hasVisibleConflict ? 'conflict' : ''} ${selectedCharacterId === character.id ? 'selected' : ''}`}
                         >
-                          <div className="character-chip">
+                          <div className="bar-name-label">
                             {character.name}
                           </div>
+                          <PixelSprite
+                            sprite={spriteForIndex(charIdx)}
+                            px={4}
+                            conflict={hasVisibleConflict}
+                          />
                           <div className="presence-strip">
                             {character.cells.map((cell) => {
                               const isPlayhead = playheadBeatId === cell.beat_id;
@@ -319,7 +325,6 @@ function App() {
                                 <div
                                   key={cell.beat_id}
                                   className={`presence-cell ${cell.state} ${isPlayhead ? 'playhead' : ''}`}
-                                  title={`${character.name} in ${cell.label}: ${cell.state}`}
                                   onClick={() => handleBeatSelect(cell.beat_id, character.id)}
                                 />
                               );
@@ -341,13 +346,6 @@ function App() {
                                     onClick={() => handleConflictJump(contradiction)}
                                   >
                                     Jump
-                                  </button>
-                                  <button
-                                    className="conflict-action-btn"
-                                    onClick={() => {/* Add re-entry placeholder */}}
-                                    disabled
-                                  >
-                                    Add re-entry
                                   </button>
                                   <button
                                     className="conflict-action-btn dismiss"
