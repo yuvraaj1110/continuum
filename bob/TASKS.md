@@ -181,3 +181,33 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 > Two parts.
 > PART 1 — implement `src/bible.js` `buildBible(timeline, contradictions = [], opts = {})` returning a Markdown string, so `tests/bible.test.js` passes (run `npm test`, target 63 green). Follow the stub comment exactly: a `# <title>` heading (opts.title || 'Story Bible'); a `## Characters` section (per entity: name, the beat labels where it has an 'enter'/'speak'/'presence' fact, and its known info from deduped 'knowledge' fact values); a `## Timeline` section (beats in order_index order as a numbered list "N. <label> — <chron or 'time n/a'>" with "(flashback)" where flashback is true); a `## Continuity Issues` section (one bullet per contradiction message, or "No continuity issues detected." when empty). Pure + deterministic. Do not change the test file.
 > PART 2 — in `web/`, add an "Export Bible" button (cyan outline, in the editor card header or near Analyze). On click, call `buildBible(timeline, contradictions, { title })` with the current analysis result and trigger a browser download of a `.md` file (e.g. `story-bible.md`) via a Blob. Reuse the single source of truth in `src/bible.js` (import it like the app imports buildBoard). Keep the Grimoire theme tokens. Verify: run `npm run serve` + `npm run web`, analyze the sample, click Export Bible, confirm a readable Markdown file downloads.
+
+---
+
+## Phase 4 (cont.) — Polish
+
+### ✅ 11. Use character name in knowledge contradiction messages
+**Files:** `src/rules/knowledge.js` · 1 new failing test in `tests/knowledge.test.js`
+
+> **PROMPT (paste into Bob):**
+> In `src/rules/knowledge.js`, fix `checkKnowledge(timeline)` so contradiction messages use the character's `name` (from `timeline.entities`) instead of the raw `entity_id`. Look up the entity the same way `checkPresence` already does. New test in `tests/knowledge.test.js` uses a timeline where `entity_id = 'entity_1'` and `name = 'MARA'`; it checks that the message matches `/MARA/` and does NOT match `/entity_1/`. Run `npm test` until all 65 tests pass (0 fail). Do not change any test files.
+
+---
+
+### ✅ 12. Fix presence false-positive — scene-open speak should not fire
+**Files:** `src/rules/presence.js` · 1 new failing test in `tests/presence.test.js`
+
+> **PROMPT (paste into Bob):**
+> In `src/rules/presence.js`, fix `checkPresence(timeline)` so a character speaking at the START of a scene (no prior ENTER) is NOT flagged as off-stage. The rule should only fire when a character speaks AFTER an explicit EXIT with no intervening ENTER. Change: initialize `presenceMap[entityId]` to `true` (implicitly present) instead of `false` when first seen. All existing tests must still pass: EXIT-then-speak is still a contradiction; OFF-STAGE (O.S./V.O.) lines are still exempt. Run `npm test` until all 65 tests pass (0 fail). Do not change any test files.
+
+---
+
+### ✅ 13. Remove the three dead-end UI buttons (done directly, not via Bob — protects sprite avatars)
+**Files:** `web/src/App.jsx`
+
+> **PROMPT (paste into Bob):**
+> In `web/src/App.jsx`, remove three unfinished UI elements that currently dead-end (they say "coming soon" or are permanently disabled):
+> 1. The **"Bible"** tab button in the editor card header (shows `activeEditorTab === 'bible'` → `"Story bible coming soon..."`).
+> 2. The **"Knowledge"** tab button in the editor card header (shows `activeEditorTab === 'knowledge'` → `"Knowledge tracking coming soon..."`).
+> 3. The **"Add re-entry"** conflict action button (always `disabled`).
+> Remove the buttons themselves AND their corresponding conditional renders. The "Manuscript" tab no longer needs to be a tab since it's the only tab — replace the tab row in the editor header with just the mode toggle (Script/Prose) and Analyze button, which are already in the editor toolbar below. Keep everything else (Export Bible, Jump, Dismiss, Timeline, Problems tabs) unchanged. Run `npm run web` and confirm no console errors.
