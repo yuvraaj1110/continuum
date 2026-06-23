@@ -84,3 +84,15 @@ test('contradiction carries a human-readable message', () => {
   ]));
   assert.ok(typeof out[0].message === 'string' && out[0].message.length > 0);
 });
+
+test('contradiction message uses character name not entity id', () => {
+  const timeline = {
+    entities: [{ id: 'entity_1', name: 'MARA', aliases: [] }],
+    beats: [{ id: 'b1', unit: 'chapter', order_index: 0, summary: 'Ch1', text_span: null }],
+    facts: [{ entity_id: 'entity_1', type: 'knowledge', mode: 'use', value: 'the farm', beat_id: 'b1', order_index: 0 }],
+  };
+  const out = checkKnowledge(timeline);
+  assert.equal(out.length, 1);
+  assert.match(out[0].message, /MARA/);
+  assert.doesNotMatch(out[0].message, /entity_1/);
+});

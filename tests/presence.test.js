@@ -88,3 +88,10 @@ test('contradiction carries a human-readable message', () => {
   ]));
   assert.ok(typeof out[0].message === 'string' && out[0].message.length > 0);
 });
+
+test('speaking at scene open with no prior enter → no contradiction (implicitly present)', () => {
+  const out = checkPresence(tl([
+    { entity_id: 'clara', type: 'speak', beat_id: 's1' },
+  ]));
+  assert.equal(out.length, 0);
+});

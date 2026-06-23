@@ -63,13 +63,17 @@ export function checkKnowledge(timeline) {
     } else if (fact.mode === 'use') {
       // Check if entity already knows this value
       if (!entityKnowledge.has(fact.value)) {
+        // Find entity name for better error message
+        const entity = timeline.entities.find(e => e.id === entityId);
+        const entityName = entity ? entity.name : entityId;
+        
         // Entity uses information before learning it - contradiction!
         contradictions.push({
           rule: 'knowledge',
           entity_id: entityId,
           beat_id: fact.beat_id,
           value: fact.value,
-          message: `Entity ${entityId} uses knowledge "${fact.value}" in beat ${fact.beat_id} before learning it`,
+          message: `${entityName} acts on info before learning it`,
         });
       }
     }

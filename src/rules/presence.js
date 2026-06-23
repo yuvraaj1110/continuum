@@ -40,16 +40,16 @@ export function checkPresence(timeline) {
     const sortedFacts = [...beatFacts].sort((a, b) => a.order_index - b.order_index);
     
     // Track presence state for each entity in this scene
-    // All entities start off-stage at the beginning of each scene
+    // Entities are implicitly present at scene start unless they exit
     const presenceMap = {};
     
     // Process facts in order
     for (const fact of sortedFacts) {
       const entityId = fact.entity_id;
       
-      // Initialize entity as off-stage if not yet tracked
+      // Initialize entity as on-stage (implicitly present) if not yet tracked
       if (!(entityId in presenceMap)) {
-        presenceMap[entityId] = false; // false = off-stage, true = on-stage
+        presenceMap[entityId] = true; // true = on-stage, false = off-stage
       }
       
       if (fact.type === 'enter') {
