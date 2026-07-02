@@ -3,7 +3,8 @@
 **Date:** 2026-07-01
 **Status:** Approved (design), pending spec review
 **Sequence:** Feature **T** of the roadmap **T → P → B → E**
-(P = persistence, B = catch-up briefing, E = episodic/series). This spec covers T only.
+(P = persistence, B = catch-up briefing + continuity context pack, E = episodic/series).
+This spec covers T only. Full roadmap: `2026-07-01-roadmap.md`.
 
 ## Overview
 
