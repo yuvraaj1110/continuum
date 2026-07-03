@@ -4,6 +4,7 @@ import { buildBoard } from '../../src/view-model.js';
 import { buildBible } from '../../src/bible.js';
 import PixelSprite from './PixelSprite.jsx';
 import { spriteForIndex } from './sprites.js';
+import GraphView from './GraphView.jsx';
 
 // Hard-coded Clara script sample (the classic presence bug)
 const CLARA_SCRIPT = `SCENE 1 — THE DOCK
@@ -32,6 +33,7 @@ MARTIN: At least we're safe up here.`;
 
 function App() {
   const [activeTimelineTab, setActiveTimelineTab] = useState('timeline');
+  const [view, setView] = useState('board'); // 'board' | 'graph'
   const [playheadBeatId, setPlayheadBeatId] = useState(null);
   const [selectedCharacterId, setSelectedCharacterId] = useState(null);
   
@@ -229,8 +231,36 @@ function App() {
       <div className="masthead">
         <h1>Continuum</h1>
         <p className="tagline">Continuity checker for writers</p>
+        <div className="view-toggle">
+          <button
+            className={`view-btn ${view === 'board' ? 'active' : ''}`}
+            onClick={() => setView('board')}
+          >
+            Board
+          </button>
+          <button
+            className={`view-btn ${view === 'graph' ? 'active' : ''}`}
+            onClick={() => setView('graph')}
+          >
+            Graph
+          </button>
+        </div>
       </div>
 
+      {view === 'graph' ? (
+        <div className="app-container">
+          <GraphView
+            timeline={timeline}
+            contradictions={contradictions}
+            onSelectCharacter={(id) => setSelectedCharacterId(id)}
+            onSelectBeat={(id) => {
+              const beat = timeline?.beats?.find((b) => b.id === id);
+              handleBeatSelect(id);
+              if (beat?.text_span) jumpToTextSpan(beat.text_span);
+            }}
+          />
+        </div>
+      ) : (
       <div className="app-container">
         {/* Top Row: Editor + Characters */}
         <div className="top-row">
@@ -435,6 +465,7 @@ function App() {
           </div>
         </div>
       </div>
+      )}
     </>
   );
 }

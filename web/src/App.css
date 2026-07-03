@@ -293,6 +293,38 @@ body {
   overflow-y: auto;
 }
 
+.view-toggle {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  justify-content: center;
+}
+
+.view-btn {
+  font-family: ui-monospace, monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.9rem;
+  background: transparent;
+  border: 1px solid rgba(56, 224, 224, 0.35);
+  border-radius: 6px;
+  color: var(--cyan);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.view-btn.active {
+  background: rgba(56, 224, 224, 0.15);
+  box-shadow: 0 0 10px rgba(56, 224, 224, 0.3);
+}
+
+.graph-canvas {
+  width: 100%;
+  height: calc(100vh - 160px);
+  min-height: 420px;
+}
+
 .character-list {
   display: flex;
   flex-direction: column;

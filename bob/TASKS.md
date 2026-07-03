@@ -211,3 +211,19 @@ Status: ⬜ todo · 🔄 in Bob · ✅ verified
 > 2. The **"Knowledge"** tab button in the editor card header (shows `activeEditorTab === 'knowledge'` → `"Knowledge tracking coming soon..."`).
 > 3. The **"Add re-entry"** conflict action button (always `disabled`).
 > Remove the buttons themselves AND their corresponding conditional renders. The "Manuscript" tab no longer needs to be a tab since it's the only tab — replace the tab row in the editor header with just the mode toggle (Script/Prose) and Analyze button, which are already in the editor toolbar below. Keep everything else (Export Bible, Jump, Dismiss, Timeline, Problems tabs) unchanged. Run `npm run web` and confirm no console errors.
+
+---
+
+## Phase 5 — Knowledge Graph (spec: docs/superpowers/specs/2026-07-01-knowledge-graph-design.md)
+
+### ✅ 14. Implement `buildGraph()` (graph data model)
+**Files:** `src/graph-model.js` · pass `tests/graph-model.test.js`
+
+> **PROMPT (paste into Bob):**
+> In `src/graph-model.js`, implement the pure function `buildGraph(timeline, contradictions = [])` so all tests in `tests/graph-model.test.js` pass. Run `npm test` and iterate until green (target: all tests pass, 0 fail). Follow the stub comment exactly:
+> - Build one node per entity `{ id: entity.id, kind: 'character', label: entity.name, degree, violation }` and one node per beat `{ id: beat.id, kind: 'event', label: beat.summary || beat.unit || beat.id, degree, violation }`.
+> - Build one link per (entity, beat) pair where that entity has ANY fact in that beat: `{ source: entity.id, target: beat.id, violation }`. Dedupe — multiple facts for the same entity+beat produce exactly ONE link.
+> - `degree` on a node = the number of links touching it.
+> - A node's `violation` is `true` if any contradiction references it (`contradiction.entity_id === node.id` OR `contradiction.beat_id === node.id`), else `false`.
+> - A link's `violation` is `true` if a contradiction references BOTH ends (`contradiction.entity_id === source && contradiction.beat_id === target`), else `false`.
+> - Pure and deterministic; no I/O. Do not change the test file.
