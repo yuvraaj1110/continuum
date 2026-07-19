@@ -45,8 +45,8 @@ The core idea: the difference between scripts and prose lives **only in the fron
 ### Tech stack
 - **Backend:** Node.js (ESM), Express API (`POST /api/analyze`).
 - **AI:** IBM Granite 3.3 via Ollama (default) or watsonx.ai.
-- **Frontend:** React + Vite — a three-card "Grimoire" UI (manuscript · character continuity board · timeline ribbon).
-- **Tests:** Node's built-in test runner — **63 tests, fully test-driven** (every rule and adapter has a contract written before implementation).
+- **Frontend:** React + Vite — a dark "Grimoire" UI with two views: a three-card **Board** (manuscript · character continuity board with pixel-art avatars · timeline ribbon) and an Obsidian-style **Knowledge Graph** (character spheres + event triangles, force-directed, every continuity violation lit red).
+- **Tests:** Node's built-in test runner — **74 tests, fully test-driven** (every rule, adapter, and view-model has a contract written before implementation).
 
 ### Selected challenge theme
 **Reimagine Creative Industries with AI** — AI as a creative *partner* that catches what the human misses, with the author at the center of every decision.
@@ -62,7 +62,7 @@ npm --prefix web install
 ollama pull granite3.3        # https://ollama.com
 
 # 3. Tests
-npm test                      # 63 passing
+npm test                      # 74 passing
 
 # 4. Run the app (two terminals)
 npm run serve                 # API on :3001
@@ -80,7 +80,7 @@ IBM Bob was the **primary development tool** for this project. The workflow pair
 
 1. Each feature began as a **failing test suite + an interface stub** defining the exact contract.
 2. The corresponding prompt was handed to **Bob in VS Code** (tracked in [`bob/TASKS.md`](bob/TASKS.md)), which implemented the logic and iterated `npm test` until green.
-3. Every Bob-authored module — the script/prose adapters, all three continuity rules, the Granite/watsonx/Ollama wrapper, the orchestrator, the Express API, the view-model, and the React UI — was built this way, file by file, against its tests.
+3. Every Bob-authored module — the script/prose adapters, the continuity rules, the Granite/watsonx/Ollama wrapper, the orchestrator, the Express API, the view-model, the graph model, the story-bible export, and the React UI — was built this way, file by file, against its tests.
 
 The result is a codebase where Bob wrote the implementation and the tests guaranteed correctness — and the required SkillsBuild *"Troubleshoot Your Code Using IBM Bob"* lab doubled as real debugging practice on this repo.
 
@@ -95,18 +95,24 @@ src/
     presence.js         # exit-then-speak detection
     timeline.js         # chronology regression detection
     knowledge.js        # "acts before learning" detection
+    state.js            # physical/state continuity (in progress)
   analyze.js            # orchestrator: ingest + run all rules
+  graph-model.js        # timeline → knowledge-graph nodes/links
+  bible.js              # story-bible Markdown export
   server.js             # Express API
   view-model.js         # shapes results for the UI
-web/                    # React + Vite "Grimoire" UI
-tests/                  # 63 tests (TDD contracts)
+web/                    # React + Vite "Grimoire" UI (Board + GraphView)
+tests/                  # 74 tests (TDD contracts)
 bob/TASKS.md            # the IBM Bob task queue
+docs/superpowers/specs/ # design specs (knowledge graph, timeline tree, roadmap)
 ```
 
 ## Roadmap
-- **What-if reordering** — drag a scene earlier and instantly see what continuity breaks (designed, deferred).
 - ✅ One-click **story-bible export** (Markdown download).
-- Richer fact types (object/state continuity).
+- ✅ Obsidian-style **knowledge graph** — the whole story as a force-directed web, violations in red.
+- **Timeline tree + state tracker** (in progress) — a trunk/branch view of past/present/future, plus a 4th rule catching physical inconsistencies (a finger lost in a flashback but intact later).
+- **Persistence & catch-up briefing** — upload a manuscript, save its analysis, and generate a "Previously on…" continuity pack to resume writing or onboard a co-writer.
+- **Episodic / series support** — continuity across TV episodes and seasons.
 
 ---
 
