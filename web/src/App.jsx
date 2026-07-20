@@ -31,6 +31,20 @@ SCENE 2 — THE TOWER
 
 MARTIN: At least we're safe up here.`;
 
+// Novel-mode sample: a returning writer pastes prose and checks continuity.
+// (Public-domain characters; Elizabeth acts on the letter's contents before reading it.)
+const NOVEL_SAMPLE = `Chapter 1 — Meryton
+
+At the assembly, Mr. Bingley danced twice with Jane Bennet, while his friend Mr. Darcy stood apart, cold and proud. Elizabeth Bennet, slighted by Darcy, found far pleasanter company in Mr. Wickham, a charming officer. Wickham confided that Darcy had cruelly denied him a living the late Mr. Darcy had promised him. Elizabeth and her friend Charlotte Lucas thought Wickham most ill-used.
+
+Chapter 2 — The Accusation
+
+The next morning Elizabeth met Wickham upon the lane and rounded on him. "I know the whole truth," she said. "You squandered the three thousand pounds Mr. Darcy's father left you, and then you schemed to elope with his fifteen-year-old sister, Georgiana." Wickham paled and could not answer.
+
+Chapter 3 — The Letter
+
+It was only that same afternoon that Mr. Darcy placed a letter in Elizabeth's hand. In it he revealed, for the very first time, how Wickham had wasted his inheritance and had plotted to elope with young Georgiana. Elizabeth read it twice, astonished, for until this moment she had believed every word of Wickham's account.`;
+
 function App() {
   const [activeTimelineTab, setActiveTimelineTab] = useState('timeline');
   const [view, setView] = useState('board'); // 'board' | 'graph'
@@ -128,7 +142,18 @@ function App() {
   // Mode toggle handler
   const handleModeToggle = (newMode) => {
     setMode(newMode);
-    analyze(manuscriptText, newMode);
+    // Swap the built-in sample when the editor still holds the *other* mode's
+    // untouched default — so each mode demos with fitting content, without
+    // ever clobbering text the writer has actually edited.
+    let text = manuscriptText;
+    if (newMode === 'prose' && manuscriptText === CLARA_SCRIPT) {
+      text = NOVEL_SAMPLE;
+      setManuscriptText(text);
+    } else if (newMode === 'script' && manuscriptText === NOVEL_SAMPLE) {
+      text = CLARA_SCRIPT;
+      setManuscriptText(text);
+    }
+    analyze(text, newMode);
   };
 
   // Export Bible handler
@@ -293,7 +318,7 @@ function App() {
                         onClick={() => handleModeToggle('prose')}
                         disabled={isLoading}
                       >
-                        Prose
+                        Novel
                       </button>
                     </div>
                     <button
@@ -309,7 +334,11 @@ function App() {
                     className="editor-textarea"
                     value={manuscriptText}
                     onChange={handleTextChange}
-                    placeholder="Your manuscript goes here..."
+                    placeholder={
+                      mode === 'prose'
+                        ? "Paste your manuscript — or just the new scene you're about to write — and Continuum checks it against your story's continuity."
+                        : 'Paste your script here — scene headers, NAME: cues, (enter/exit) stage directions.'
+                    }
                     disabled={isLoading}
                   />
                   {error && (
